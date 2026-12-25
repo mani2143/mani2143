@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flower Business Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #3333ff;
+    --primary-2: #4e25ff;
+    --blue: #0b3ef4;
+    --ink: #1d2233;
+    --muted: #6b7280;
+    --border: #e5e7ef;
+    --bg: #f5f6fb;
+    --white: #ffffff;
+    --success: #0f8a5f;
+    --danger: #c0392b;
+    --sidebar-w: 256px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink); background: var(--bg); line-height: 1.5; min-height: 100vh;
+  }
+  button, input, select { font: inherit; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    border: 1px solid transparent; cursor: pointer; transition: background .2s, opacity .2s;
+  }
+  .btn-primary { background: linear-gradient(90deg, var(--primary), var(--primary-2)); color: #fff; }
+  .btn-primary:hover { opacity: .92; }
+  .btn-outline { background: var(--white); color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-block { width: 100%; }
+  .btn[disabled] { opacity: .65; cursor: wait; }
+  .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+  /* ---------- Login ---------- */
+  .login-screen {
+    min-height: 100vh; display: grid; place-items: center; padding: 20px;
+    background: radial-gradient(circle at top left, #e6e6ff, transparent 60%), var(--bg);
+  }
+  .login-card {
+    width: 100%; max-width: 400px; background: var(--white); border-radius: 16px;
+    padding: 32px; box-shadow: 0 20px 50px rgba(29,34,51,.10); border: 1px solid var(--border);
+  }
+  .login-card h1 { font-size: 26px; margin-bottom: 6px; }
+  .login-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: 18px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff;
+  }
+
+  /* ---------- Form fields ---------- */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+  .field .hint-text { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+  .input-wrap { position: relative; }
+  .input-wrap .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .input-wrap input, .input-wrap select, .field > input, .field > select {
+    width: 100%; font-size: 14px; padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--white); color: var(--ink);
+  }
+  .input-wrap input.has-ico { padding-left: 38px; }
+  .input-wrap input.has-toggle { padding-right: 40px; }
+  .input-wrap input:focus, .input-wrap select:focus, .field > input:focus, .field > select:focus { outline: 2px solid #c9c9ff; border-color: var(--primary); }
+  .toggle-pw {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none;
+    border: 0; cursor: pointer; color: var(--muted); padding: 4px; font-size: 14px;
+  }
+  .grid-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 0 16px; }
+  .grid-form .full { grid-column: 1 / -1; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 20px; font-size: 13px; }
+  .remember { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+  .remember input { width: 16px; height: 16px; accent-color: var(--primary); }
+  .link { color: var(--primary); font-weight: 600; font-size: 13px; cursor: pointer; background: none; border: 0; }
+  .link:hover { text-decoration: underline; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .status { margin-top: 12px; font-size: 13px; min-height: 18px; }
+  .status.ok { color: var(--success); }
+  .status.err { color: var(--danger); }
+
+  /* ---------- App shell ---------- */
+  .app { display: none; min-height: 100vh; }
+  .app.show { display: flex; }
+  .sidebar {
+    width: var(--sidebar-w); background: var(--white); border-right: 1px solid var(--border);
+    padding: 20px 14px; position: fixed; top: 0; bottom: 0; left: 0; overflow-y: auto; z-index: 40;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .sidebar .brand { padding: 4px 10px 18px; }
+  .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 14px 12px 6px; font-weight: 600; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px;
+    color: var(--muted); font-size: 14px; font-weight: 500; cursor: pointer; border: 0; background: none; text-align: left; width: 100%;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--ink); }
+  .nav-item.active { background: #ededff; color: var(--primary); font-weight: 600; }
+  .nav-item .n { width: 20px; text-align: center; }
+  .sidebar-foot { margin-top: auto; padding-top: 16px; }
+  .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px;
+    background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30;
+  }
+  .menu-btn { display: none; background: none; border: 1px solid var(--border); border-radius: 8px; width: 40px; height: 40px; cursor: pointer; font-size: 18px; }
+  .topbar .crumb { color: var(--muted); font-size: 13px; }
+  .topbar h2 { font-size: 18px; }
+  .content { padding: 28px 32px 56px; max-width: 1200px; }
+  .page-head { margin-bottom: 22px; }
+  .page-head h1 { font-size: 26px; letter-spacing: -.01em; margin-bottom: 6px; }
+  .page-head p { color: var(--muted); font-size: 14px; max-width: 760px; }
+  .page { display: none; }
+  .page.show { display: block; }
+
+  /* ---------- Cards / stats ---------- */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 20px; }
+  .card h3 { font-size: 16px; margin-bottom: 4px; }
+  .card .hint { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .card-head h3 { margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .stat small { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .stat strong { font-size: 22px; }
+  .stat .tag { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--primary); background: #ededff; padding: 3px 8px; border-radius: 6px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .hero-banner {
+    background: linear-gradient(120deg, var(--primary), var(--primary-2) 60%, var(--blue));
+    color: #fff; border-radius: 14px; padding: 26px 28px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .hero-banner h2 { font-size: 22px; margin-bottom: 6px; }
+  .hero-banner p { color: #e4e4ff; font-size: 14px; max-width: 560px; }
+  .hero-banner .btn { background: #fff; color: var(--primary); }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--white); }
+  th { text-align: left; padding: 11px 14px; background: var(--bg); color: var(--muted); font-weight: 600; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  td { padding: 11px 14px; border-top: 1px solid var(--border); white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  .empty { text-align: center; color: var(--muted); padding: 22px; }
+  .pill { font-size: 12px; padding: 3px 9px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+
+  /* ---------- Print statement (A4 Tamil) ---------- */
+  .statement {
+    background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 28px; max-width: 760px; margin: 0 auto;
+    font-family: 'Noto Sans Tamil', 'Nirmala UI', 'Instrument Sans', sans-serif; color: #111;
+  }
+  .statement h2 { text-align: center; font-size: 20px; margin-bottom: 2px; }
+  .statement .addr { text-align: center; font-size: 13px; margin-bottom: 14px; }
+  .statement .meta { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 12px; }
+  .statement table th, .statement table td { border: 1px solid #999; padding: 6px 8px; font-size: 12px; }
+  .statement .totals { margin-top: 12px; font-size: 13px; text-align: right; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #fff; padding: 12px 18px;
+    border-radius: 10px; font-size: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: none; z-index: 200; max-width: 360px;
+  }
+  .toast.show { display: block; }
+  .toast.ok { background: var(--success); }
+  .toast.err { background: var(--danger); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1000px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); transition: transform .25s; }
+    .app.nav-open .sidebar { transform: translateX(0); }
+    .app.nav-open .backdrop { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 35; }
+    .main { margin-left: 0; }
+    .menu-btn { display: inline-grid; place-items: center; }
+    .content { padding: 20px 16px 48px; }
+  }
+  @media (max-width: 640px) {
+    .grid-form { grid-template-columns: 1fr; }
+    .page-head h1 { font-size: 22px; }
+    .topbar { padding: 14px 16px; }
+  }
+
+  /* ---------- Print ---------- */
+  @media print {
+    body { background: #fff; }
+    .sidebar, .topbar, .no-print, .toast { display: none !important; }
+    .main { margin: 0; }
+    .content { padding: 0; }
+    .page.show { display: block; }
+    .statement { border: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN (Admin Login) ================= -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="brand" style="margin-bottom:22px">
+      <span class="brand-mark">🌸</span><span>Flower Business Manager</span>
+    </div>
+    <h1>Admin Login</h1>
+    <p class="sub">Sign in to manage your flower business.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="ico">👤</span>
+          <input id="username" type="text" value="admin" class="has-ico" autocomplete="username" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="ico">🔒</span>
+          <input id="password" type="password" class="has-ico has-toggle" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">👁</button>
+        </div>
+      </div>
+      <div class="row-between">
+        <label class="remember"><input type="checkbox" id="rememberMe"> Remember Me</label>
+        <button type="button" class="link" onclick="location.reload()">Back to Home</button>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">→ Login</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><span class="brand-mark">🌸</span><span>Flower Business</span></div>
+
+    <div class="nav-group">Overview</div>
+    <button class="nav-item" data-page="dashboard"><span class="n">▦</span>Dashboard</button>
+
+    <div class="nav-group">Masters</div>
+    <button class="nav-item" data-page="flower-master"><span class="n">✿</span>Flower Master</button>
+    <button class="nav-item" data-page="customer-master"><span class="n">👥</span>Customer Master</button>
+    <button class="nav-item" data-page="seller-master"><span class="n">🏪</span>Seller Master</button>
+
+    <div class="nav-group">Daily Entry</div>
+    <button class="nav-item" data-page="daily-purchase"><span class="n">🛒</span>Daily Purchase Entry</button>
+    <button class="nav-item" data-page="daily-sales"><span class="n">💰</span>Daily Sales Entry</button>
+
+    <div class="nav-group">Reports</div>
+    <button class="nav-item" data-page="excess-reports"><span class="n">⚖</span>Excess Flower Reports</button>
+    <button class="nav-item" data-page="purchase-reports"><span class="n">📥</span>Purchase Reports</button>
+    <button class="nav-item" data-page="sales-reports"><span class="n">📤</span>Sales Reports</button>
+    <button class="nav-item" data-page="monthly-print"><span class="n">🖨</span>Monthly Printing</button>
+    <button class="nav-item" data-page="statement"><span class="n">📄</span>A4 Tamil Statement</button>
+
+    <div class="sidebar-foot">
+      <button class="nav-item" id="logoutBtn"><span class="n">⎋</span>Log out</button>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+        <div>
+          <div class="crumb">Flower Business Manager</div>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+      </div>
+      <a class="btn btn-outline btn-sm" href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener">Free Audit for ₹1</a>
+    </header>
+
+    <div class="content">
+
+      <!-- ---------- DASHBOARD ---------- -->
+      <section class="page" id="page-dashboard" data-title="Dashboard">
+        <div class="hero-banner">
+          <div>
+            <h2>Your Entire Flower Business at a Glance</h2>
+            <p>Monitor purchases, sales, customer credits, seller credits and excess flower quantities from one centralized dashboard.</p>
+          </div>
+          <a class="btn" href="https://payments.cashfree.com/forms/getaudit" target="_blank" rel="noopener">Free Audit for ₹1</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><small>Monthly Purchase Summary</small><strong>₹9,42,800</strong></div>
+          <div class="stat"><small>Monthly Sales Summary</small><strong>₹11,18,500</strong></div>
+          <div class="stat"><small>Top Flower (Jasmine)</small><strong>420 kg</strong></div>
+          <div class="stat"><small>Excess Weight</small><strong>0.2 kg</strong><br><span class="tag">₹40</span></div>
+          <div class="stat"><small>Flowers w/ Excess</small><strong>1</strong></div>
+          <div class="stat"><small>Customer Credit</small><strong>₹18,500</strong></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h3>Today's Purchases</h3><span class="pill">₹48,250</span></div>
+            <p class="hint">Customer credit ₹18,500 · Excess flowers 0.8 kg · ₹220</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Date</th><th>Flower</th><th class="num">Weight</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td>25 Dec</td><td>Jasmine</td><td class="num">12.5 kg</td><td class="num">₹320</td><td class="num">₹4,000</td></tr>
+                <tr><td>25 Dec</td><td>Rose</td><td class="num">8.0 kg</td><td class="num">₹250</td><td class="num">₹2,000</td></tr>
+                <tr><td>25 Dec</td><td>Marigold</td><td class="num">15.0 kg</td><td class="num">₹90</td><td class="num">₹1,350</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Today's Sales</h3><span class="pill">₹56,400</span></div>
+            <p class="hint">Seller credit ₹12,800 · Today's local sales ₹6,450</p>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Date</th><th>Seller</th><th class="num">Weight</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td>25 Dec</td><td>Velu</td><td class="num">6.0 kg</td><td class="num">₹420</td><td class="num">₹2,520</td></tr>
+                <tr><td>25 Dec</td><td>Mullai Stores</td><td class="num">4.5 kg</td><td class="num">₹380</td><td class="num">₹1,710</td></tr>
+                <tr><td>25 Dec</td><td>Local Walk-in</td><td class="num">3.0 kg</td><td class="num">₹300</td><td class="num">₹900</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- FLOWER MASTER ---------- -->
+      <section class="page" id="page-flower-master" data-title="Flower Master">
+        <div class="page-head"><h1>Flower Master</h1><p>Add the flower varieties you trade, such as Jasmine, Rose, Mullai, Marigold and Arali.</p></div>
+        <div class="card">
+          <h3>Add Flower</h3>
+          <p class="hint">Enter a unique flower name (e.g., Jasmine).</p>
+          <form class="save-form" data-form="Flower_Master" data-table="flower-list" data-cols="Flower Name">
+            <div class="grid-form">
+              <div class="field full">
+                <label for="flowerName">Flower Name</label>
+                <input id="flowerName" name="flowerName" type="text" placeholder="Enter unique flower name (e.g., Jasmine)" required>
+              </div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Save Flower</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Saved Flowers</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Flower Name</th></tr></thead>
+            <tbody id="flower-list"><tr><td class="empty">No flowers saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- CUSTOMER MASTER ---------- -->
+      <section class="page" id="page-customer-master" data-title="Customer Master">
+        <div class="page-head"><h1>Customer Master</h1><p>Maintain customer details and monitor individual outstanding credit balances. All customer purchase transactions are linked to the correct customer account.</p></div>
+        <div class="card">
+          <h3>Add Customer</h3>
+          <form class="save-form" data-form="Customer_Master" data-table="customer-list" data-cols="S.No,Customer Name,Flower Name,Address,Phone Number,Opening Credit">
+            <div class="grid-form">
+              <div class="field"><label for="customerName">Customer Name</label><input id="customerName" name="customerName" type="text" placeholder="e.g., Senthil" required></div>
+              <div class="field"><label for="cFlower">Flower Name</label><select id="cFlower" name="flowerName" class="flower-select" required></select></div>
+              <div class="field"><label for="address">Address</label><input id="address" name="address" type="text" placeholder="e.g., Salem" required></div>
+              <div class="field"><label for="phoneNumber">Phone Number</label><input id="phoneNumber" name="phoneNumber" type="tel" placeholder="9876543210" required></div>
+              <div class="field full"><label for="openingCredit">Credit (₹ Numeric Only) — Opening Credit</label><input id="openingCredit" name="openingCredit" type="number" min="0" step="1" placeholder="₹300" required></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Add Customer</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Customers</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>S.No (Unique ID)</th><th>Customer Name</th><th>Flower Name</th><th>Address</th><th>Phone Number</th><th class="num">Opening Credit</th><th class="num">Purchase Credit Additions</th><th class="num">Closing Outstanding Credit</th></tr></thead>
+            <tbody id="customer-list"><tr><td colspan="8" class="empty">No customers saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- SELLER MASTER ---------- -->
+      <section class="page" id="page-seller-master" data-title="Seller Master">
+        <div class="page-head"><h1>Seller Master</h1><p>Manage all your flower sellers and maintain their individual credit balances in one organized place.</p></div>
+        <div class="card">
+          <h3>Add Seller</h3>
+          <form class="save-form" data-form="Seller_Master" data-table="seller-list" data-cols="S.No,Seller Name,Flower Name,Address,Phone Number,Opening Credit">
+            <div class="grid-form">
+              <div class="field"><label for="sellerName">Seller Name</label><input id="sellerName" name="sellerName" type="text" placeholder="e.g., Velu" required></div>
+              <div class="field"><label for="sFlower">Flower Name</label><select id="sFlower" name="flowerName" class="flower-select" required></select></div>
+              <div class="field"><label for="sAddress">Address</label><input id="sAddress" name="address" type="text" placeholder="e.g., Salem" required></div>
+              <div class="field"><label for="sPhone">Phone Number</label><input id="sPhone" name="phoneNumber" type="tel" placeholder="9876543210" required></div>
+              <div class="field full"><label for="sOpening">Credit (₹ Numeric Only) — Opening Credit</label><input id="sOpening" name="openingCredit" type="number" min="0" step="1" placeholder="₹100" required></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Add Seller</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Sellers</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>S.No (Unique ID)</th><th>Seller Name</th><th>Flower Name</th><th>Address</th><th>Phone Number</th><th class="num">Opening Credit</th><th class="num">Sales Credit Additions</th><th class="num">Closing Outstanding Credit</th></tr></thead>
+            <tbody id="seller-list"><tr><td colspan="8" class="empty">No sellers saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- DAILY PURCHASE ENTRY ---------- -->
+      <section class="page" id="page-daily-purchase" data-title="Daily Purchase Entry">
+        <div class="page-head"><h1>Daily Purchase Entry</h1><p>Record daily flower purchases from multiple customers. Select a date and flower to automatically display the corresponding customer list and enter individual purchase quantities.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Daily_Purchase_Entry" data-table="purchase-list" data-cols="Selected Date,Flower Name,Purchase Price">
+            <div class="grid-form">
+              <div class="field"><label for="pDate">Selected Date</label><input id="pDate" name="selectedDate" type="date" required></div>
+              <div class="field"><label for="pFlower">Flower Name (From Flower Master)</label><select id="pFlower" name="flowerName" class="flower-select" required></select>
+                <span class="hint-text">Displays only customers registered for this flower.</span></div>
+              <div class="field full"><label for="pPrice">Purchase Price (₹ per kg)</label><input id="pPrice" name="purchasePrice" type="number" min="0" step="0.01" placeholder="200" required>
+                <span class="hint-text">Auto-fills price across all displayed customer rows.</span></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Save Purchase Entry</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Saved Purchase Entries</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Selected Date</th><th>Flower Name</th><th class="num">Purchase Price (₹/kg)</th></tr></thead>
+            <tbody id="purchase-list"><tr><td colspan="3" class="empty">No entries saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- DAILY SALES ENTRY ---------- -->
+      <section class="page" id="page-daily-sales" data-title="Daily Sales Entry">
+        <div class="page-head"><h1>Daily Sales Entry</h1><p>Record daily flower sales to multiple sellers. Select a date and flower to display the corresponding seller list and enter individual sales details.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Daily_Sales_Entry" data-table="sales-list" data-cols="Selected Date,Flower Name,Sales Price">
+            <div class="grid-form">
+              <div class="field"><label for="sDate">Selected Date</label><input id="sDate" name="selectedDate" type="date" required></div>
+              <div class="field"><label for="sdFlower">Flower Name (From Flower Master)</label><select id="sdFlower" name="flowerName" class="flower-select" required></select>
+                <span class="hint-text">Displays only sellers registered for this flower.</span></div>
+              <div class="field full"><label for="sPrice">Sales Price (₹ per kg)</label><input id="sPrice" name="salesPrice" type="number" min="0" step="0.01" placeholder="250" required>
+                <span class="hint-text">Auto-fills price into all seller rows below.</span></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Save Sales Entry</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Saved Sales Entries</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Selected Date</th><th>Flower Name</th><th class="num">Sales Price (₹/kg)</th></tr></thead>
+            <tbody id="sales-list"><tr><td colspan="3" class="empty">No entries saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- EXCESS FLOWER REPORTS ---------- -->
+      <section class="page" id="page-excess-reports" data-title="Excess Flower Reports">
+        <div class="page-head"><h1>Excess Flower Reports</h1><p>Automatically identify the difference between purchased and sold flower quantities and calculate the value of excess or additional flower sales.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Excess_Flower_Reports" data-table="excess-list" data-cols="Report Date,Flower Name">
+            <div class="grid-form">
+              <div class="field"><label for="exDate">Date</label><input id="exDate" name="reportDate" type="date" required></div>
+              <div class="field"><label for="exFlower">Flower Name</label><select id="exFlower" name="flowerName" class="flower-select" required></select></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Generate Excess Report</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Excess Weight</small><strong>0.2 kg</strong></div>
+          <div class="stat"><small>Excess Amount</small><strong>₹40</strong></div>
+          <div class="stat"><small>Flowers w/ Excess</small><strong>1</strong></div>
+        </div>
+        <div class="card">
+          <h3>Saved Reports</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Flower Name</th></tr></thead>
+            <tbody id="excess-list"><tr><td colspan="2" class="empty">No reports generated in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- PURCHASE REPORTS ---------- -->
+      <section class="page" id="page-purchase-reports" data-title="Purchase Reports">
+        <div class="page-head"><h1>Purchase Reports</h1><p>Filter purchases by date range, flower and customer.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Purchase_Reports" data-table="purchase-report-list" data-cols="From Date,To Date,Flower Name,Customer Name">
+            <div class="grid-form">
+              <div class="field"><label for="prFrom">From Date</label><input id="prFrom" name="fromDate" type="date" required></div>
+              <div class="field"><label for="prTo">To Date</label><input id="prTo" name="toDate" type="date" required></div>
+              <div class="field"><label for="prFlower">Flower Name</label><select id="prFlower" name="flowerName" class="flower-select" required></select></div>
+              <div class="field"><label for="prCustomer">Customer Name</label><input id="prCustomer" name="customerName" type="text" placeholder="All Customers" required></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Run Report</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Total Purchase Weight</small><strong>185.5 kg</strong></div>
+          <div class="stat"><small>Total Purchase Amount</small><strong>₹48,250</strong></div>
+          <div class="stat"><small>Total Customer Credit</small><strong>₹18,500</strong></div>
+          <div class="stat"><small>Total Transactions</small><strong>42</strong></div>
+        </div>
+        <div class="card">
+          <h3>Saved Report Requests</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>From</th><th>To</th><th>Flower Name</th><th>Customer Name</th></tr></thead>
+            <tbody id="purchase-report-list"><tr><td colspan="4" class="empty">No report requests in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- SALES REPORTS ---------- -->
+      <section class="page" id="page-sales-reports" data-title="Sales Reports">
+        <div class="page-head"><h1>Sales Reports</h1><p>Filter sales by date range, flower and seller.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Sales_Reports" data-table="sales-report-list" data-cols="From Date,To Date,Flower Name,Seller Name">
+            <div class="grid-form">
+              <div class="field"><label for="srFrom">From Date</label><input id="srFrom" name="fromDate" type="date" required></div>
+              <div class="field"><label for="srTo">To Date</label><input id="srTo" name="toDate" type="date" required></div>
+              <div class="field"><label for="srFlower">Flower Name</label><select id="srFlower" name="flowerName" class="flower-select" required></select></div>
+              <div class="field"><label for="srSeller">Seller Name</label><input id="srSeller" name="sellerName" type="text" placeholder="All Sellers" required></div>
+            </div>
+            <div class="actions"><button class="btn btn-primary" type="submit">Run Report</button></div>
+            <div class="status"></div>
+          </form>
+        </div>
+        <div class="stats">
+          <div class="stat"><small>Total Sales Weight</small><strong>186.3 kg</strong></div>
+          <div class="stat"><small>Total Sales Amount</small><strong>₹56,400</strong></div>
+          <div class="stat"><small>Total Seller Credit</small><strong>₹12,800</strong></div>
+          <div class="stat"><small>Total Transactions</small><strong>54</strong></div>
+        </div>
+        <div class="card">
+          <h3>Saved Report Requests</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>From</th><th>To</th><th>Flower Name</th><th>Seller Name</th></tr></thead>
+            <tbody id="sales-report-list"><tr><td colspan="4" class="empty">No report requests in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- MONTHLY PRINTING REPORTS ---------- -->
+      <section class="page" id="page-monthly-print" data-title="Monthly Printing Reports">
+        <div class="page-head"><h1>Monthly Printing Reports</h1><p>Generate complete monthly flower transaction statements for individual customers and sellers. Print organized daily records and account summaries in a traditional business statement format.</p></div>
+        <div class="card">
+          <form class="save-form" data-form="Monthly_Printing_Reports" data-table="monthly-list" data-cols="Month,Year,Report Type,Account Name,Flower Name">
+            <div class="grid-form">
+              <div class="field"><label for="mMonth">Month</label>
+                <select id="mMonth" name="month" required>
+                  <option>January</option><option>February</option><option>March</option><option>April</option>
+                  <option>May</option><option>June</option><option>July</option><option>August</option>
+                  <option>September</option><option>October</option><option>November</option><option selected>December</option>
+                </select></div>
+              <div class="field"><label for="mYear">Year</label><input id="mYear" name="year" type="number" value="2026" min="2000" max="2100" required></div>
+              <div class="field"><label for="mType">Report Type</label>
+                <select id="mType" name="reportType" required><option>Customer</option><option>Seller</option></select></div>
+              <div class="field"><label for="mAccount">Customer / Seller Name</label><input id="mAccount" name="accountName" type="text" value="AK (Kumar)" required></div>
+              <div class="field full"><label for="mFlower">Flower Name</label><select id="mFlower" name="flowerName" class="flower-select" required></select></div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit">Save Request</button>
+              <button class="btn btn-outline" type="button" id="printMonthly">Export &amp; Print Statement</button>
+            </div>
+            <div class="status"></div>
+          </form>
+          <p class="hint" style="margin-top:14px">Preview the traditional Tamil A4 account-book statement or export directly to Excel or PDF.</p>
+        </div>
+        <div class="card">
+          <h3>Saved Requests</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Month</th><th>Year</th><th>Report Type</th><th>Account</th><th>Flower Name</th></tr></thead>
+            <tbody id="monthly-list"><tr><td colspan="5" class="empty">No requests saved in this session yet.</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ---------- A4 TAMIL STATEMENT (print preview) ---------- -->
+      <section class="page" id="page-statement" data-title="A4 Tamil Statement">
+        <div class="page-head no-print"><h1>A4 Tamil Printable Statement</h1><p>Print preview of the monthly account-book statement.</p></div>
+        <div class="no-print" style="margin-bottom:14px"><button class="btn btn-primary" onclick="window.print()">Print</button></div>
+        <div class="statement">
+          <h2>கார்த்திக்கேயன் பிளவர் ஸ்டால்</h2>
+          <div class="addr">சேலம்-122</div>
+          <div class="meta"><span>பெயர் : AK</span><span>December 2026</span></div>
+          <div class="table-wrap" style="border:0"><table>
+            <thead><tr><th>Date</th><th>Flower</th><th class="num">Weight (kg)</th><th class="num">Price (₹)</th><th class="num">Amount (₹)</th></tr></thead>
+            <tbody>
+              <tr><td>01/12</td><td>Arali</td><td class="num">12.5</td><td class="num">320</td><td class="num">4,000</td></tr>
+              <tr><td>10/12</td><td>Jasmine</td><td class="num">8.0</td><td class="num">250</td><td class="num">2,000</td></tr>
+              <tr><td>20/12</td><td>Marigold</td><td class="num">15.0</td><td class="num">90</td><td class="num">1,350</td></tr>
+            </tbody>
+          </table></div>
+          <div class="totals"><strong>Total: ₹7,350</strong></div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+  // Apps Script Web app URL (deployed)
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzBpEk8ONSJKzdbNQdnBVSgrUl0y3TaMWvc67tFjWzF_rm5zJCi0YjC5eMNe_Dc2bD/exec";
+
+  var FLOWERS = ['Jasmine', 'Rose', 'Mullai', 'Marigold', 'Arali'];
+
+  var loginScreen = document.getElementById('loginScreen');
+  var app = document.getElementById('app');
+  var pageTitle = document.getElementById('pageTitle');
+  var toast = document.getElementById('toast');
+
+  // Fill every flower dropdown from the same list
+  document.querySelectorAll('.flower-select').forEach(function (sel) {
+    sel.innerHTML = FLOWERS.map(function (f) { return '<option>' + f + '</option>'; }).join('');
+  });
+
+  // Default dates: set the value and the default, so form.reset() restores it
+  var today = new Date().toISOString().slice(0, 10);
+  document.querySelectorAll('input[type="date"]').forEach(function (d) {
+    if (!d.value) { d.value = today; }
+    d.defaultValue = d.value;
+  });
+
+  // ---------- Navigation ----------
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('show'); });
+    var page = document.getElementById('page-' + id) || document.getElementById('page-dashboard');
+    page.classList.add('show');
+    pageTitle.textContent = page.getAttribute('data-title');
+    var activeId = page.id.replace('page-', '');
+    document.querySelectorAll('.nav-item[data-page]').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-page') === activeId);
+    });
+    app.classList.remove('nav-open');
+    window.scrollTo(0, 0);
+  }
+
+  function showLogin() { app.classList.remove('show'); loginScreen.style.display = 'grid'; }
+  function showApp(page) {
+    loginScreen.style.display = 'none';
+    app.classList.add('show');
+    showPage(page || 'dashboard');
+  }
+
+  document.querySelectorAll('.nav-item[data-page]').forEach(function (el) {
+    el.addEventListener('click', function () { showPage(el.getAttribute('data-page')); });
+  });
+  document.getElementById('logoutBtn').addEventListener('click', showLogin);
+  document.getElementById('menuBtn').addEventListener('click', function () { app.classList.toggle('nav-open'); });
+  document.getElementById('backdrop').addEventListener('click', function () { app.classList.remove('nav-open'); });
+
+  // ---------- Login (local only: no password is sent anywhere) ----------
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    document.getElementById('password').value = '';
+    showApp('dashboard');
+  });
+  document.getElementById('togglePw').addEventListener('click', function () {
+    var pw = document.getElementById('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  // ---------- Toast ----------
+  var toastTimer;
+  function notify(msg, cls) {
+    toast.textContent = msg;
+    toast.className = 'toast show ' + (cls || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.className = 'toast'; }, 3000);
+  }
+
+  // ---------- Mirror a saved row on screen ----------
+  // data-cols lists the table's columns. Columns the form does not collect show "—".
+  function addRow(form, data) {
+    var tbody = document.getElementById(form.getAttribute('data-table'));
+    if (!tbody) return;
+    var empty = tbody.querySelector('.empty');
+    if (empty) empty.parentElement.remove();
+
+    var cols = form.getAttribute('data-cols').split(',');
+    var tr = document.createElement('tr');
+    cols.forEach(function (col) {
+      var td = document.createElement('td');
+      var value = '—';
+      if (col === 'S.No (Unique ID)' || col === 'S.No') {
+        value = String(tbody.querySelectorAll('tr').length + 1);
+      } else {
+        var key = Object.keys(data).find(function (k) { return data[k] !== '' && formLabel(form, k) === col; });
+        if (key !== undefined) { value = data[key]; }
+      }
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    tbody.insertBefore(tr, tbody.firstChild);
+  }
+
+  // Look up the visible label text for a field name, e.g. "customerName" -> "Customer Name"
+  function formLabel(form, name) {
+    var input = form.querySelector('[name="' + name + '"]');
+    if (!input) return '';
+    var id = input.id;
+    var label = form.querySelector('label[for="' + id + '"]');
+    var text = label ? label.textContent : '';
+    return text.split('—')[0].split('(')[0].trim();
+  }
+
+  // ---------- Form submission to Google Sheets ----------
+  // Sends only the required fields of each menu. No login fields. No password.
+  // data-form routes the row to that menu's own sheet tab.
+  document.querySelectorAll('.save-form').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var btn = form.querySelector('button[type="submit"]');
+      var statusEl = form.querySelector('.status');
+      var formKey = form.getAttribute('data-form');
+
+      // Collect the named fields from this form.
+      var data = {};
+      form.querySelectorAll('input[name], select[name]').forEach(function (f) {
+        data[f.name] = f.value.trim();
+      });
+
+      var params = Object.assign({ form: formKey }, data);
+      var url = SCRIPT_URL + "?" + new URLSearchParams(params).toString();
+
+      var originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      statusEl.textContent = '';
+      statusEl.className = 'status';
+
+      function showSuccess() {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        statusEl.textContent = 'Saved successfully.';
+        statusEl.className = 'status ok';
+        notify('Saved to Google Sheets', 'ok');
+        addRow(form, data);
+        form.reset();
+      }
+
+      function showError() {
+        btn.disabled = false;
+        btn.textContent = originalText;
+        statusEl.textContent = 'Could not save. Please try again.';
+        statusEl.className = 'status err';
+        notify('Could not save. Please try again.', 'err');
+      }
+
+      fetch(url, { method: "GET", mode: "no-cors" })
+        .then(function () { showSuccess(); })
+        .catch(function () { showError(); });
+    });
+  });
+
+  // ---------- Print monthly statement ----------
+  document.getElementById('printMonthly').addEventListener('click', function () {
+    showPage('statement');
+  });
+
+  // Start on the login screen
+  showLogin();
+</script>
+</body>
+</html>

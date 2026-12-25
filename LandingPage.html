@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flower Business Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #006d44;
+    --green-dark: #00552f;
+    --blue: #0b3ef4;
+    --ink: #202923;
+    --muted: #576159;
+    --border: #e5ebe6;
+    --bg: #f7faf8;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    line-height: 1.5;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, svg { max-width: 100%; display: block; }
+  .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 8px; font-weight: 600; font-size: 14px;
+    border: 1px solid transparent; cursor: pointer; transition: background .2s, color .2s;
+  }
+  .btn-primary { background: var(--green); color: #fff; }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-outline { background: var(--white); color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-block { width: 100%; }
+
+  /* Header */
+  .site-header {
+    position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.96);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(6px);
+  }
+  .header-inner { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 8px; background: #e8f3ee; color: var(--green);
+    display: grid; place-items: center; font-size: 18px;
+  }
+  .primary-nav { display: flex; gap: 28px; font-size: 14px; color: var(--muted); }
+  .primary-nav a:hover { color: var(--ink); }
+  .header-actions { display: flex; gap: 10px; }
+  .header-actions .btn { padding: 8px 16px; font-size: 13px; }
+  .menu-toggle {
+    display: none; background: none; border: 1px solid var(--border); border-radius: 8px;
+    width: 40px; height: 40px; cursor: pointer; font-size: 18px; color: var(--ink);
+  }
+
+  /* Hero */
+  .hero { padding: 64px 0 56px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: #e8f3ee; color: var(--green); font-size: 12px; font-weight: 600; margin-bottom: 20px;
+  }
+  .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  h1 { font-size: 48px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin-bottom: 20px; }
+  .lead { font-size: 17px; color: var(--muted); margin-bottom: 28px; max-width: 520px; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+  .hero-points { display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px; color: var(--muted); }
+  .hero-points span::before { content: "✓"; color: var(--green); font-weight: 700; margin-right: 6px; }
+
+  /* Browser mockup */
+  .mockup {
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(32,41,35,.10); background: var(--white);
+  }
+  .mockup-bar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: #d5ddd7; display: block; }
+  .url {
+    flex: 1; max-width: 260px; margin: 0 auto; background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; color: var(--muted); padding: 5px 10px; text-align: center;
+  }
+  .mockup-body { display: grid; grid-template-columns: 150px 1fr; min-height: 340px; }
+  .mini-sidebar { border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .mini-sidebar div { font-size: 12px; color: var(--muted); padding: 7px 10px; border-radius: 6px; }
+  .mini-sidebar div.active { background: #e8f3ee; color: var(--green); font-weight: 600; }
+  .mini-main { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .metric { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .metric small { display: block; font-size: 11px; color: var(--muted); }
+  .metric strong { font-size: 17px; }
+  .chart { border: 1px solid var(--border); border-radius: 8px; padding: 12px; flex: 1; display: flex; align-items: flex-end; gap: 8px; min-height: 130px; }
+  .chart span { flex: 1; background: linear-gradient(#2fa77a, #006d44); border-radius: 4px 4px 0 0; }
+  .chart span:nth-child(odd) { background: linear-gradient(#b7d9cb, #8fc2ab); }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  .section-alt { background: var(--bg); }
+  .section-head { max-width: 680px; margin-bottom: 40px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  h2 { font-size: 36px; line-height: 1.15; letter-spacing: -0.015em; font-weight: 700; margin-bottom: 12px; }
+  .section-head p { color: var(--muted); font-size: 16px; }
+  h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+  }
+  .card p { color: var(--muted); font-size: 14px; }
+  .icon {
+    width: 40px; height: 40px; border-radius: 10px; background: #e8f3ee; color: var(--green);
+    display: grid; place-items: center; font-size: 18px; margin-bottom: 16px;
+  }
+  .tag {
+    display: inline-block; margin-top: 16px; padding: 4px 10px; border-radius: 6px;
+    background: var(--bg); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+  }
+
+  /* Dashboard overview */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card { display: flex; justify-content: space-between; align-items: center; }
+  .stat-card small { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .stat-card strong { font-size: 22px; }
+  .stat-card .icon { margin: 0; }
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .table-card { padding: 0; overflow: hidden; }
+  .table-card header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border); }
+  .table-card header h3 { margin: 0; }
+  .pill { font-size: 12px; padding: 4px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 12px 16px; background: var(--bg); color: var(--muted); font-weight: 600; white-space: nowrap; }
+  td { padding: 12px 16px; border-top: 1px solid var(--border); white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+
+  /* Features */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .step { position: relative; }
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--green); color: #fff;
+    display: grid; place-items: center; font-weight: 700; margin-bottom: 16px;
+  }
+
+  /* Why choose */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  /* FAQ */
+  .faq { max-width: 768px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .faq-item { border: 1px solid var(--border); border-radius: 10px; background: var(--white); overflow: hidden; }
+  .faq-q {
+    width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 18px 20px; background: none; border: 0; cursor: pointer; font: inherit; font-weight: 600;
+    font-size: 15px; color: var(--ink); text-align: left;
+  }
+  .faq-q span.chev { transition: transform .2s; color: var(--muted); }
+  .faq-item.open .faq-q span.chev { transform: rotate(180deg); }
+  .faq-a { display: none; padding: 0 20px 18px; color: var(--muted); font-size: 14px; }
+  .faq-item.open .faq-a { display: block; }
+
+  /* Final CTA */
+  .cta {
+    background: var(--green); color: #fff; border-radius: 16px; padding: 56px 40px; text-align: center;
+  }
+  .cta h2 { color: #fff; margin-bottom: 14px; }
+  .cta p { color: #d4ebe0; max-width: 620px; margin: 0 auto 28px; font-size: 16px; }
+  .cta .btn-outline { background: #fff; color: var(--green); border-color: #fff; }
+  .cta .btn-outline:hover { background: #eef7f2; }
+
+  /* Login modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(32,41,35,.45); display: none;
+    align-items: center; justify-content: center; padding: 20px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .login-card {
+    width: 100%; max-width: 384px; background: var(--white); border-radius: 14px;
+    padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,.18); position: relative;
+  }
+  .login-card .close {
+    position: absolute; top: 12px; right: 12px; background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--muted);
+  }
+  .login-card h2 { font-size: 24px; margin-bottom: 6px; }
+  .login-card .sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+  .input-wrap { position: relative; }
+  .input-wrap .ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+  .input-wrap input {
+    width: 100%; font: inherit; font-size: 14px; padding: 11px 15px 11px 38px; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--white); color: var(--ink);
+  }
+  .input-wrap input:focus { outline: 2px solid #bcd6ff; border-color: var(--blue); }
+  .input-wrap input.pw { padding-right: 40px; }
+  .toggle-pw {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: 0;
+    cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px;
+  }
+  .row-between { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 20px; font-size: 13px; }
+  .remember { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
+  .remember input { width: 16px; height: 16px; accent-color: var(--blue); }
+  .link-blue { color: var(--blue); font-weight: 600; font-size: 13px; }
+  .link-blue:hover { text-decoration: underline; }
+  .status { margin-top: 14px; font-size: 13px; min-height: 18px; text-align: center; }
+  .status.ok { color: var(--green); }
+  .status.err { color: #b42318; }
+  .btn[disabled] { opacity: .7; cursor: wait; }
+
+  /* Footer */
+  .site-footer { border-top: 1px solid var(--border); padding: 48px 0 28px; background: var(--white); }
+  .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 40px; }
+  .footer-brand p { color: var(--muted); font-size: 14px; max-width: 380px; margin-top: 12px; }
+  .footer-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .footer-links h4 { font-size: 13px; margin-bottom: 12px; }
+  .footer-links a { display: block; font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  .footer-links a:hover { color: var(--ink); }
+  .footer-bottom {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1100px) {
+    .primary-nav { display: none; }
+    .menu-toggle { display: inline-grid; place-items: center; }
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .hero-grid, .tables, .footer-grid { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .stat-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+    .cta { padding: 40px 24px; }
+  }
+  @media (max-width: 640px) {
+    .container { padding: 0 20px; }
+    .header-actions .btn-outline { display: none; }
+    .grid-3, .grid-4, .steps, .footer-links { grid-template-columns: 1fr; }
+    .mockup-body { grid-template-columns: 1fr; }
+    .mini-sidebar { display: none; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 30px; }
+    section { padding: 52px 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER (Sticky Navigation Bar) ============ -->
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#top" class="brand">
+      <span class="brand-mark">🌸</span>
+      <span>Flower Business Manager</span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="#top">Home</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#why-choose">Why Choose</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-outline" data-open-login>Admin Login</button>
+      <a href="#features" class="btn btn-primary">Get Started</a>
+      <button class="menu-toggle" aria-label="Open menu" onclick="document.querySelector('.primary-nav').style.display = document.querySelector('.primary-nav').style.display === 'flex' ? 'none' : 'flex'">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Built for flower markets</span>
+        <h1>Manage Your Flower Business Smarter, Every Day.</h1>
+        <p class="lead">From daily purchases and sales to customer credits and flower stock, manage your entire flower business in one place. Keep every transaction organized and access your business records whenever you need them.</p>
+        <div class="hero-ctas">
+          <a href="#features" class="btn btn-primary">Get Started</a>
+          <a href="#features" class="btn btn-outline">View Features</a>
+        </div>
+        <div class="hero-points">
+          <span>Daily purchase &amp; sales entry</span>
+          <span>Customer &amp; seller credit</span>
+          <span>Tamil &amp; English statements</span>
+        </div>
+      </div>
+
+      <!-- Desktop browser mockup -->
+      <div class="mockup" aria-hidden="true">
+        <div class="mockup-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div class="url">app.flowerbusiness.local/dashboard</div>
+        </div>
+        <div class="mockup-body">
+          <aside class="mini-sidebar">
+            <div class="active">Dashboard</div>
+            <div>Daily Purchase</div>
+            <div>Daily Sales</div>
+            <div>Customers</div>
+            <div>Sellers</div>
+            <div>Excess Flowers</div>
+            <div>Reports</div>
+          </aside>
+          <div class="mini-main">
+            <div class="metrics">
+              <div class="metric"><small>Today's Purchases</small><strong>₹48,250</strong></div>
+              <div class="metric"><small>Today's Sales</small><strong>₹56,400</strong></div>
+              <div class="metric"><small>Customer Credit</small><strong>₹18,500</strong></div>
+              <div class="metric"><small>Seller Credit</small><strong>₹12,800</strong></div>
+              <div class="metric"><small>Excess Flowers</small><strong>0.8 kg · ₹220</strong></div>
+              <div class="metric"><small>Today's Local Sales</small><strong>₹6,450</strong></div>
+            </div>
+            <div class="chart">
+              <span style="height:40%"></span><span style="height:65%"></span><span style="height:50%"></span>
+              <span style="height:80%"></span><span style="height:58%"></span><span style="height:72%"></span>
+              <span style="height:45%"></span><span style="height:88%"></span><span style="height:62%"></span>
+              <span style="height:76%"></span><span style="height:52%"></span><span style="height:68%"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD OVERVIEW ============ -->
+  <section class="section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Your Entire Flower Business at a Glance</h2>
+        <p>Get a clear overview of your daily business operations. Monitor purchases, sales, customer credits, seller credits and excess flower quantities from one centralized dashboard.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="card stat-card"><div><small>Today's Purchases</small><strong>₹48,250</strong></div><div class="icon">🛒</div></div>
+        <div class="card stat-card"><div><small>Today's Sales</small><strong>₹56,400</strong></div><div class="icon">💰</div></div>
+        <div class="card stat-card"><div><small>Customer Credit</small><strong>₹18,500</strong></div><div class="icon">👥</div></div>
+      </div>
+
+      <div class="tables">
+        <div class="card table-card">
+          <header><h3>Recent Purchases</h3><span class="pill">Today</span></header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Flower</th><th class="num">Weight</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td>25 Dec</td><td>Jasmine</td><td class="num">12.5 kg</td><td class="num">₹320</td><td class="num">₹4,000</td></tr>
+                <tr><td>25 Dec</td><td>Rose</td><td class="num">8.0 kg</td><td class="num">₹250</td><td class="num">₹2,000</td></tr>
+                <tr><td>25 Dec</td><td>Marigold</td><td class="num">15.0 kg</td><td class="num">₹90</td><td class="num">₹1,350</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card table-card">
+          <header><h3>Recent Sales</h3><span class="pill">Today</span></header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Customer</th><th class="num">Weight</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+              <tbody>
+                <tr><td>25 Dec</td><td>Mullai Stores</td><td class="num">6.0 kg</td><td class="num">₹420</td><td class="num">₹2,520</td></tr>
+                <tr><td>25 Dec</td><td>Arali Traders</td><td class="num">4.5 kg</td><td class="num">₹380</td><td class="num">₹1,710</td></tr>
+                <tr><td>25 Dec</td><td>Local Walk-in</td><td class="num">3.0 kg</td><td class="num">₹300</td><td class="num">₹900</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section id="features">
+    <div class="container">
+      <div class="section-head">
+        <h2>Everything Your Flower Business Needs</h2>
+        <p>Purpose-built modules for wholesale flower stalls, daily auction pricing, and Tamil/English monthly account statements.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card"><div class="icon">🔐</div><h3>Role-Based Access</h3><p>Secure role-based access for shop owners and market accountants.</p><span class="tag">Owners &amp; accountants</span></article>
+        <article class="card"><div class="icon">🌼</div><h3>Flower Varieties</h3><p>Maintain unique flower varieties like Jasmine, Rose, Mullai, Marigold, and Arali.</p><span class="tag">Jasmine · Rose · Mullai</span></article>
+        <article class="card"><div class="icon">🧾</div><h3>Supplier Accounts</h3><p>Track supplier accounts by flower variety with live outstanding credit ledgers.</p><span class="tag">Live ledgers</span></article>
+        <article class="card"><div class="icon">👤</div><h3>Customer Accounts</h3><p>Manage buyer accounts independently with automatic sales credit updates.</p><span class="tag">Auto credit updates</span></article>
+        <article class="card"><div class="icon">⚡</div><h3>Smart Daily Entry</h3><p>Enter date and flower price once to auto-fill all matching customer rows.</p><span class="tag">Fill once</span></article>
+        <article class="card"><div class="icon">⚖️</div><h3>Seller Weights</h3><p>Record daily weights and credit per seller with automatic OLD Balance lookup.</p><span class="tag">OLD Balance</span></article>
+        <article class="card"><div class="icon">📊</div><h3>Excess Flower Reports</h3><p>Compare daily purchased vs sold weights to calculate excess quantity and value.</p><span class="tag">Qty &amp; value</span></article>
+        <article class="card"><div class="icon">📑</div><h3>Flexible Reports</h3><p>Separate date-wise, flower-wise, and party-wise reports with Excel and PDF export.</p><span class="tag">Excel · PDF</span></article>
+        <article class="card"><div class="icon">🖨️</div><h3>Monthly Statements</h3><p>A4 Tamil &amp; English account-book statements with Commission, Gate, and Interest math.</p><span class="tag">தமிழ் &amp; English</span></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <section id="how-it-works" class="section-alt">
+    <div class="container">
+      <div class="section-head center">
+        <h2>How It Works</h2>
+        <p>Set up once, then record your business in a few clicks each day.</p>
+      </div>
+      <div class="steps">
+        <div class="card step"><div class="step-num">1</div><h3>Add Flower Names</h3><p>Set up Jasmine, Rose, Mullai, Marigold, and Arali in Flower Master.</p></div>
+        <div class="card step"><div class="step-num">2</div><h3>Register Customers &amp; Sellers</h3><p>Link each supplier and buyer to their flower variety and opening credit.</p></div>
+        <div class="card step"><div class="step-num">3</div><h3>Record Daily Purchases</h3><p>Pick date, flower, and purchase price to log weights and customer credit.</p></div>
+        <div class="card step"><div class="step-num">4</div><h3>Record Daily Sales</h3><p>Enter sales price once and save seller weights and credit balances.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHY CHOOSE ============ -->
+  <section id="why-choose">
+    <div class="container">
+      <div class="section-head center">
+        <h2>Why Choose This System</h2>
+      </div>
+      <div class="grid-4">
+        <article class="card"><div class="icon">⚡</div><h3>Easy Daily Entry</h3><p>Record multiple transactions quickly on one screen.</p></article>
+        <article class="card"><div class="icon">🔄</div><h3>Automatic Credit Tracking</h3><p>Keep individual customer and seller outstanding balances updated.</p></article>
+        <article class="card"><div class="icon">🧮</div><h3>Accurate Flower Calculations</h3><p>Calculate flower quantities, transaction totals and excess quantities.</p></article>
+        <article class="card"><div class="icon">📅</div><h3>Monthly Business Statements</h3><p>Generate detailed reports and printable statements.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section id="faq" class="section-alt">
+    <div class="container">
+      <div class="section-head center">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq">
+        <div class="faq-item open">
+          <button class="faq-q" aria-expanded="true">Can I keep customers and sellers separate? <span class="chev">▾</span></button>
+          <div class="faq-a">Yes. Maintain separate customer and seller records and manage multiple transactions every day.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">Can I export my reports? <span class="chev">▾</span></button>
+          <div class="faq-a">Yes. Reports can be separated date-wise, flower-wise, and party-wise, and exported to Excel and PDF.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">Does it support Tamil statements? <span class="chev">▾</span></button>
+          <div class="faq-a">Yes. A4 account-book statements are available in Tamil and English, including Commission, Gate, and Interest calculations.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">Who can access the system? <span class="chev">▾</span></button>
+          <div class="faq-a">Access is role-based, so shop owners and market accountants each see what they need.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How are excess flowers calculated? <span class="chev">▾</span></button>
+          <div class="faq-a">The system compares daily purchased weights against sold weights to calculate excess quantity and its value.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <section>
+    <div class="container">
+      <div class="cta">
+        <h2>Bring Your Entire Flower Business Under Control.</h2>
+        <p>Keep every purchase, sale and credit organized in one place, and access your records whenever you need them.</p>
+        <button class="btn btn-outline" data-open-login>Login</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="brand"><span class="brand-mark">🌸</span><span>Flower Business Manager</span></a>
+        <p>Manage purchases, sales, customer and seller credits, and flower stock in one place.</p>
+      </div>
+      <div class="footer-links">
+        <div><h4>Product</h4><a href="#features">Features</a><a href="#how-it-works">How It Works</a><a href="#why-choose">Why Choose</a></div>
+        <div><h4>Reports</h4><a href="#features">Excess Reports</a><a href="#features">Purchase Reports</a><a href="#features">Sales Reports</a></div>
+        <div><h4>Support</h4><a href="#faq">FAQ</a><a href="#faq">Contact</a></div>
+        <div><h4>Account</h4><a href="#" data-open-login>Admin Login</a></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Flower Business Manager. All rights reserved.</span>
+      <span>Privacy · Terms</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ============ ADMIN LOGIN MODAL (Form) ============ -->
+<div class="modal-backdrop" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <button class="close" type="button" aria-label="Close" data-close-login>×</button>
+    <h2 id="loginTitle">Admin Login</h2>
+    <p class="sub">Sign in to manage your flower business.</p>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="ico">👤</span>
+          <input id="username" name="username" type="text" value="admin" autocomplete="username" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="ico">🔒</span>
+          <input id="password" name="password" type="password" class="pw" placeholder="••••••••" autocomplete="current-password" required>
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <label class="remember"><input type="checkbox" id="rememberMe" name="rememberMe"> Remember Me</label>
+        <a href="#top" class="link-blue" data-close-login>Back to Home</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" id="loginBtn">→ Login</button>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Apps Script Web app URL (deployed)
+  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzqUimr22BrEh3_Oc76otYHAuGpaikXLt6Qp16swSAi3ZfSQJj3tcXofy9uu7wi3-u7/exec";
+
+  var modal = document.getElementById('loginModal');
+  var form = document.getElementById('loginForm');
+  var statusEl = document.getElementById('status');
+  var btn = document.getElementById('loginBtn');
+  var pwInput = document.getElementById('password');
+
+  function openLogin(e) { if (e) e.preventDefault(); modal.classList.add('open'); document.getElementById('username').focus(); }
+  function closeLogin(e) { if (e) e.preventDefault(); modal.classList.remove('open'); }
+
+  document.querySelectorAll('[data-open-login]').forEach(function (el) { el.addEventListener('click', openLogin); });
+  document.querySelectorAll('[data-close-login]').forEach(function (el) { el.addEventListener('click', closeLogin); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeLogin(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLogin(); });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(function (q) {
+    q.addEventListener('click', function () {
+      var item = q.parentElement;
+      var open = item.classList.toggle('open');
+      q.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  // Password visibility toggle
+  document.getElementById('togglePw').addEventListener('click', function () {
+    var show = pwInput.type === 'password';
+    pwInput.type = show ? 'text' : 'password';
+    this.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  });
+
+  function setStatus(msg, cls) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status ' + (cls || '');
+  }
+  function showSuccess() {
+    btn.disabled = false;
+    btn.textContent = '→ Login';
+    setStatus('Saved successfully.', 'ok');
+    form.reset();
+    document.getElementById('username').value = 'admin';
+  }
+  function showError() {
+    btn.disabled = false;
+    btn.textContent = '→ Login';
+    setStatus('Could not save. Please try again.', 'err');
+  }
+
+  // Submit: GET request only, username and Remember Me are sent.
+  // Password is never sent; it is not stored anywhere.
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var username = document.getElementById('username').value.trim();
+    if (!username) { setStatus('Please enter a username.', 'err'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    setStatus('', '');
+
+    var params = new URLSearchParams({
+      username: username,
+      rememberMe: document.getElementById('rememberMe').checked ? 'yes' : 'no'
+    });
+    var url = SCRIPT_URL + "?" + params.toString();
+
+    fetch(url, { method: "GET", mode: "no-cors" })
+      .then(function () { showSuccess(); })
+      .catch(function () { showError(); });
+  });
+</script>
+</body>
+</html>
